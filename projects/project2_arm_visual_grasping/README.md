@@ -51,7 +51,16 @@ python3 vision_arm.py
 - OpenCV detects 4 colored objects simultaneously
 - YOLO detects 80 object classes in real time
 - Vision-guided pipeline: camera detects object → arm reaches it
+## Demo Images
 
+### Forward Kinematics — Joint Angles to Position
+![Forward Kinematics](forward_kinematics.png)
+
+### Inverse Kinematics — Reaching Target Positions
+![Inverse Kinematics](inverse_kinematics.png)
+
+### Arm Reaching Animation — Final Frame
+![Arm Reaching](arm_reaching_final.png)
 ## System Requirements
 ```bash
 pip install pybullet opencv-python ultralytics numpy

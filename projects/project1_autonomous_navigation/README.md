@@ -52,7 +52,13 @@ python3 dijkstra.py
 - SLAM successfully builds occupancy grid map
 - A* finds optimal path 2x faster than Dijkstra
 - AMCL localizes robot with centimeter accuracy
+## Demo Images
 
+### A* vs Dijkstra Path Planning
+![Path Planning](dijkstra_result.png)
+
+### PID Controller Comparison
+![PID Controller](pid_comparison.png)
 ## System
 - OS: Ubuntu 22.04 (WSL2 ARM64)
 - ROS 2 Humble
