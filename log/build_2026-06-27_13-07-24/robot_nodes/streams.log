@@ -1,0 +1,27 @@
+[0.336s] Invoking command in '/home/lasya/robotics_sprint/src/robot_nodes': PYTHONPATH=/home/lasya/robotics_sprint/build/robot_nodes/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/lasya/robotics_sprint/install/robot_nodes/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/robot_nodes build --build-base /home/lasya/robotics_sprint/build/robot_nodes/build install --record /home/lasya/robotics_sprint/build/robot_nodes/install.log --single-version-externally-managed install_data
+[0.458s] running egg_info
+[0.458s] writing ../../build/robot_nodes/robot_nodes.egg-info/PKG-INFO
+[0.458s] writing dependency_links to ../../build/robot_nodes/robot_nodes.egg-info/dependency_links.txt
+[0.458s] writing entry points to ../../build/robot_nodes/robot_nodes.egg-info/entry_points.txt
+[0.458s] writing requirements to ../../build/robot_nodes/robot_nodes.egg-info/requires.txt
+[0.458s] writing top-level names to ../../build/robot_nodes/robot_nodes.egg-info/top_level.txt
+[0.459s] reading manifest file '../../build/robot_nodes/robot_nodes.egg-info/SOURCES.txt'
+[0.459s] writing manifest file '../../build/robot_nodes/robot_nodes.egg-info/SOURCES.txt'
+[0.459s] running build
+[0.459s] running build_py
+[0.459s] copying robot_nodes/publisher_node.py -> /home/lasya/robotics_sprint/build/robot_nodes/build/lib/robot_nodes
+[0.459s] running install
+[0.459s] running install_lib
+[0.459s] copying /home/lasya/robotics_sprint/build/robot_nodes/build/lib/robot_nodes/publisher_node.py -> /home/lasya/robotics_sprint/install/robot_nodes/lib/python3.10/site-packages/robot_nodes
+[0.459s] byte-compiling /home/lasya/robotics_sprint/install/robot_nodes/lib/python3.10/site-packages/robot_nodes/publisher_node.py to publisher_node.cpython-310.pyc
+[0.460s] running install_data
+[0.460s] running install_egg_info
+[0.461s] removing '/home/lasya/robotics_sprint/install/robot_nodes/lib/python3.10/site-packages/robot_nodes-0.0.0-py3.10.egg-info' (and everything under it)
+[0.461s] Copying ../../build/robot_nodes/robot_nodes.egg-info to /home/lasya/robotics_sprint/install/robot_nodes/lib/python3.10/site-packages/robot_nodes-0.0.0-py3.10.egg-info
+[0.462s] running install_scripts
+[0.473s] Installing publisher_node script to /home/lasya/robotics_sprint/install/robot_nodes/lib/robot_nodes
+[0.473s] Installing service_client script to /home/lasya/robotics_sprint/install/robot_nodes/lib/robot_nodes
+[0.473s] Installing service_server script to /home/lasya/robotics_sprint/install/robot_nodes/lib/robot_nodes
+[0.473s] Installing subscriber_node script to /home/lasya/robotics_sprint/install/robot_nodes/lib/robot_nodes
+[0.474s] writing list of installed files to '/home/lasya/robotics_sprint/build/robot_nodes/install.log'
+[0.488s] Invoked command in '/home/lasya/robotics_sprint/src/robot_nodes' returned '0': PYTHONPATH=/home/lasya/robotics_sprint/build/robot_nodes/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/lasya/robotics_sprint/install/robot_nodes/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/robot_nodes build --build-base /home/lasya/robotics_sprint/build/robot_nodes/build install --record /home/lasya/robotics_sprint/build/robot_nodes/install.log --single-version-externally-managed install_data
