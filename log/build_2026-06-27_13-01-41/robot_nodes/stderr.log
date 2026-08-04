@@ -1,5 +1,0 @@
-  File "/home/lasya/robotics_sprint/install/robot_nodes/lib/python3.10/site-packages/robot_nodes/publisher_node.py", line 33
-    rclpy.shutdown(import rclpy
-                   ^^^^^^
-SyntaxError: invalid syntax
-

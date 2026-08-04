@@ -1,8 +1,0 @@
-[console_scripts]
-fake_scan = robot_nodes.fake_scan:main
-pid_velocity_controller = robot_nodes.pid_velocity_controller:main
-publisher_node = robot_nodes.publisher_node:main
-service_client = robot_nodes.service_client:main
-service_server = robot_nodes.service_server:main
-subscriber_node = robot_nodes.subscriber_node:main
-
