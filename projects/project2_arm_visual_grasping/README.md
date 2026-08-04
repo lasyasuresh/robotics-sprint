@@ -1,70 +1,82 @@
-# Project 2: 6-DOF Arm Simulation with Visual Grasping 🦾
+# Project 2: 6-DOF Arm with Visual Grasping
 
-A robot arm simulation that uses computer vision to detect objects
-and inverse kinematics to automatically reach and grasp them.
+![PyBullet](https://img.shields.io/badge/PyBullet-Simulation-orange?style=flat-square)
+![OpenCV](https://img.shields.io/badge/OpenCV-4.x-green?style=flat-square)
+![YOLOv8](https://img.shields.io/badge/YOLOv8-Detection-purple?style=flat-square)
+![Python](https://img.shields.io/badge/Python-3.10-blue?style=flat-square)
 
-## What This Project Does
-- Simulates KUKA iiwa 7-DOF robot arm in PyBullet physics engine
-- Detects colored objects using OpenCV HSV color masking
-- Detects real-world objects using YOLOv8 neural network
-- Converts camera pixel coordinates to robot workspace coordinates
-- Uses Inverse Kinematics (Jacobian method) to reach detected objects
+A 6 degree-of-freedom robot arm simulation that uses Forward and Inverse Kinematics to reach target poses. Integrated with OpenCV for visual object detection — arm autonomously reaches for detected objects.
 
-## Tech Stack
-- PyBullet (3D physics simulation)
-- OpenCV (computer vision)
-- YOLOv8 nano (object detection)
-- NumPy (kinematics math)
-- Python 3.10
+## What It Does
 
-## Algorithms Implemented
-- **Forward Kinematics** — joint angles to end effector position
-- **Inverse Kinematics** — target position to joint angles
-- **Jacobian Pseudo-Inverse** — numerical IK for 7-DOF arm
-- **HSV Color Detection** — robust color-based object detection
-- **YOLO Object Detection** — 80-class neural network detection
+1. Simulates a KUKA 6-DOF arm in PyBullet physics engine
+2. Computes Forward Kinematics — given joint angles, find end effector position
+3. Computes Inverse Kinematics — given target position, find required joint angles
+4. Detects colored objects using OpenCV HSV color detection
+5. Converts pixel coordinates to 3D robot coordinates
+6. Arm autonomously reaches for the detected object
 
-## How to Run
+## Files
 
-### 1. 2D Kinematics Visualization
-```bash
-python3 kinematics.py
-```
-
-### 2. 3D PyBullet IK Demo
-```bash
-python3 pybullet_ik.py
-```
-
-### 3. OpenCV Object Detection
-```bash
-python3 opencv_basics.py
-```
-
-### 4. Vision-Guided Arm (Full Pipeline)
-```bash
-python3 vision_arm.py
-```
+| File | Description |
+|------|-------------|
+| `kinematics.py` | Forward and Inverse Kinematics math from scratch |
+| `pybullet_ik.py` | PyBullet simulation with IK solver |
+| `pybullet_arm.py` | Full arm simulation with joint control |
+| `vision_arm.py` | OpenCV detection connected to arm control |
+| `opencv_basics.py` | HSV color detection pipeline |
 
 ## Results
-- Arm reaches 5 different 3D targets with sub-centimeter accuracy
-- OpenCV detects 4 colored objects simultaneously
-- YOLO detects 80 object classes in real time
-- Vision-guided pipeline: camera detects object → arm reaches it
-## Demo Images
 
-### Forward Kinematics — Joint Angles to Position
+### Forward Kinematics Visualization
+
 ![Forward Kinematics](forward_kinematics.png)
 
-### Inverse Kinematics — Reaching Target Positions
+Given joint angles as input, compute exactly where the end effector will be in 3D space.
+
+### Inverse Kinematics Solution
+
 ![Inverse Kinematics](inverse_kinematics.png)
 
-### Arm Reaching Animation — Final Frame
-![Arm Reaching](arm_reaching_final.png)
-## System Requirements
-```bash
-pip install pybullet opencv-python ultralytics numpy
-```
+Given a target position in 3D space, compute the joint angles required to reach it.
 
-## Author
-Lasya Suresh | BIT Bangalore | Robotics & AI Engineering
+### Arm Reaching for Detected Object
+
+![Arm Reaching](arm_reaching_final.png)
+
+Full pipeline: camera detects colored object, converts to 3D coordinates, IK solver computes joint angles, arm executes the motion.
+
+## How It Works
+
+### Forward Kinematics
+FK answers: given these joint angles, where is the end effector?
+
+Each joint transforms the coordinate frame using rotation and translation matrices. The final end effector position is the product of all joint transforms chained together using DH parameters.
+
+### Inverse Kinematics
+IK answers: to reach this target position, what joint angles do I need?
+
+This is the harder problem — one target position can have multiple IK solutions (like how your arm can reach the same point with elbow up or elbow down). The solver finds the optimal solution minimizing joint movement.
+
+### Vision Pipeline
+1. Capture frame from camera
+2. Convert BGR to HSV color space
+3. Apply color mask to isolate target object
+4. Find contours and compute centroid in pixels
+5. Convert pixel (u, v) to 3D robot coordinates using depth
+6. Feed 3D coordinates to IK solver
+7. Execute joint angles in PyBullet
+
+## Limitations
+
+- Uses PyBullet's built-in IK solver — analytical IK from scratch is the next step
+- HSV detection is lighting-sensitive — YOLO detection integrated separately in yolo_detection.py
+- Simulation only — real robot would need calibration between camera and robot frames
+
+## Setup
+
+```bash
+pip install pybullet opencv-python numpy
+python3 pybullet_ik.py
+python3 vision_arm.py
+```
