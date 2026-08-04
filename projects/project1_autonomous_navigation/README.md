@@ -1,68 +1,67 @@
-# Project 1: Autonomous Navigation Bot 🤖
+# Project 1: Autonomous Navigation Bot
 
-A complete autonomous mobile robot that maps unknown environments 
-using SLAM and navigates to goal positions using Nav2.
+![ROS2](https://img.shields.io/badge/ROS2-Humble-blue?style=flat-square)
+![SLAM](https://img.shields.io/badge/SLAM-slam_toolbox-green?style=flat-square)
+![Nav2](https://img.shields.io/badge/Nav2-Navigation-orange?style=flat-square)
+![Python](https://img.shields.io/badge/Python-3.10-blue?style=flat-square)
 
-## What This Project Does
-- Builds a map of unknown environment using SLAM (slam_toolbox)
-- Localizes robot on saved map using AMCL particle filter
-- Plans optimal paths using A* algorithm
-- Navigates autonomously avoiding obstacles using Nav2
+A differential drive robot that maps an unknown environment using SLAM, then autonomously navigates to any goal position using Nav2 — all running in Gazebo simulation.
 
-## Tech Stack
-- ROS 2 Humble
-- Gazebo Harmonic (simulation)
-- slam_toolbox (SLAM)
-- Nav2 (autonomous navigation)
-- Python + C++
+## What It Does
 
-## Algorithms Implemented
-- **Dijkstra** — guaranteed shortest path on grid
-- **A*** — heuristic-guided path planning (2x faster than Dijkstra)
-- **SLAM** — simultaneous localization and mapping
-- **AMCL** — Monte Carlo particle filter localization
-- **PID Controller** — smooth velocity control
+1. Robot starts in an unknown room with no map
+2. Builds a complete occupancy grid map using SLAM (slam_toolbox)
+3. Saves the map to disk
+4. Localizes itself on the saved map using AMCL
+5. Navigates to any clicked goal point while avoiding obstacles
 
-## How to Run
+## Files
 
-### 1. Launch SLAM mapping
-```bash
-source /opt/ros/humble/setup.bash
-ros2 run robot_nodes fake_scan &
-ros2 run slam_toolbox sync_slam_toolbox_node
-```
-
-### 2. Visualize in RViz
-```bash
-ros2 run rviz2 rviz2
-```
-
-### 3. Save map
-```bash
-ros2 run nav2_map_server map_saver_cli -f ~/my_map
-```
-
-### 4. Run path planning
-```bash
-python3 astar.py
-python3 dijkstra.py
-```
+| File | Description |
+|------|-------------|
+| `dijkstra.py` | Dijkstra algorithm from scratch with matplotlib visualization |
+| `astar.py` | A* algorithm with heuristic — from scratch |
+| `pid_controller.py` | PID controller (P, I, D terms) applied to robot velocity |
+| `pid_gazebo_direct.py` | PID applied directly to Gazebo robot joint control |
 
 ## Results
-- SLAM successfully builds occupancy grid map
-- A* finds optimal path 2x faster than Dijkstra
-- AMCL localizes robot with centimeter accuracy
-## Demo Images
 
-### A* vs Dijkstra Path Planning
-![Path Planning](dijkstra_result.png)
+### Dijkstra vs A* — Same Grid, Same Path, Different Efficiency
+
+![Dijkstra vs A*](astar_vs_dijkstra.png)
+
+Dijkstra explores 65 cells. A* explores only 40 cells — 38% fewer — because the heuristic guides search toward the goal instead of exploring in all directions equally.
+
+### Path Planning Output
+
+![Dijkstra Result](dijkstra_result.png)
 
 ### PID Controller Comparison
-![PID Controller](pid_comparison.png)
-## System
-- OS: Ubuntu 22.04 (WSL2 ARM64)
-- ROS 2 Humble
-- Python 3.10
 
-## Author
-Lasya Suresh | BIT Bangalore | Robotics & AI Engineering
+![PID Comparison](pid_comparison.png)
+
+## Algorithms
+
+### A* Formula
+f(n) = g(n) + h(n)
+- g(n) = cost from start to current node
+- h(n) = estimated cost to goal (Euclidean distance)
+
+### PID Formula
+output = Kp x error + Ki x integral(error) + Kd x d(error)/dt
+- P term: proportional to current error
+- I term: eliminates steady-state error
+- D term: dampens oscillation
+
+## Limitations
+
+- Fake LIDAR used (synthetic scan data) — real sensor integration is next step
+- Nav2 tuning done for simulation; real robot would need re-tuning
+
+## Setup
+
+```bash
+python3 dijkstra.py
+python3 astar.py
+python3 pid_controller.py
+```
