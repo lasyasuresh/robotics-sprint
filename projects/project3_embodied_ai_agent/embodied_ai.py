@@ -1,3 +1,33 @@
+"""
+embodied_ai.py — Embodied AI Robot Agent (RT-2 Architecture)
+=============================================================
+Demonstrates the Embodied AI pipeline:
+    Natural Language Command → Command Parser → IK Solver → Robot Executes
+
+This implements the SAME architecture as Google DeepMind's RT-2 (2023):
+    Input:  text command + world state
+    Output: robot joint commands
+
+The difference:
+    RT-2       → 55 billion parameter Vision-Language Model understands commands
+    This file  → rule-based keyword parser understands commands
+    Architecture is identical. Intelligence of understanding step differs.
+
+Pipeline:
+    1. understand_command()  — parse text → {action, target}
+    2. execute_action()      — map action+target → 3D coordinates
+    3. _move_to()            — IK solver → joint angles → PyBullet executes
+
+World Model:
+    In real RT-2: camera image + VLM gives world understanding
+    Here: hardcoded object positions simulate world knowledge
+
+Author: Lasya N S | BIT Bangalore
+Part of: 14-Day Robotics Sprint — Project 3
+GitHub: github.com/lasyasuresh/robotics-sprint
+Reference: RT-2 paper — https://arxiv.org/abs/2307.15818
+"""
+
 import os
 import time
 import pybullet as p
@@ -10,20 +40,30 @@ import numpy as np
 
 class EmbodiedRobotAgent:
     """
-    Simulates an Embodied AI agent that:
-    1. Receives natural language commands
-    2. Interprets them into robot actions
-    3. Executes actions in simulation
-    
-    In real RT-2/LeRobot: step 2 uses a large neural network
-    Here we use rule-based parsing to demonstrate the concept
+    Embodied AI agent that accepts natural language commands and executes
+    them as physical robot actions in PyBullet simulation.
+
+    Implements the same pipeline as Google DeepMind's RT-2:
+        text + world_state → understand → joint_commands → execute
+
+    Attributes:
+        robot_id (int): PyBullet robot body ID
+        num_joints (int): Number of controllable joints (KUKA has 7)
+        world_objects (dict): Known objects and their 3D positions
+        current_position (list): Current end effector position [x, y, z]
+
+    Example:
+        agent = EmbodiedRobotAgent(robot_id, num_joints)
+        agent.chat("pick up the red cup")   # arm moves to red cup
+        agent.chat("wave hello")             # arm waves 3 times
+        agent.chat("go home")               # arm returns to home position
     """
-    
+
     def __init__(self, robot_id, num_joints):
         self.robot_id = robot_id
         self.num_joints = num_joints
         self.end_effector = num_joints - 1
-        
+
         # Robot's knowledge of the world
         # In real embodied AI: this comes from camera + VLM
         self.world_objects = {
@@ -32,22 +72,39 @@ class EmbodiedRobotAgent:
             'laptop':      [0.2, 0.3, 0.3],
             'home':        [0.0, 0.0, 0.6],
         }
-        
+
         self.current_position = [0.0, 0.0, 0.6]
         print("Embodied AI Robot Agent initialized!")
         print(f"Known objects: {list(self.world_objects.keys())}\n")
-    
+
     def understand_command(self, command):
         """
-        Parse natural language → structured action
-        
-        In RT-2: this is done by a 55-billion parameter
-        Vision-Language Model
-        Here: simple rule-based parsing for demonstration
+        Parse natural language command into structured action dict.
+
+        This is the key step where RT-2 and this agent differ:
+            RT-2:      55B VLM processes image + text → understands anything
+            This code: keyword matching → understands predefined actions only
+
+        Supported actions: pick, place, home, wave, stop
+        Supported objects: red cup, blue bottle, laptop, home
+
+        Args:
+            command (str): Natural language command e.g. "pick up the red cup"
+
+        Returns:
+            dict: {
+                'action': str,  # 'pick' | 'place' | 'home' | 'wave' | 'stop' | 'unknown'
+                'target': str,  # object name or None
+                'raw':    str   # original command
+            }
+
+        Example:
+            understand_command("grab the blue bottle")
+            → {'action': 'pick', 'target': 'blue bottle', 'raw': 'grab the blue bottle'}
         """
         command = command.lower().strip()
-        
-        # Detect action type
+
+        # Detect action type from keywords
         if any(word in command for word in ['pick', 'grab', 'take', 'get']):
             action_type = 'pick'
         elif any(word in command for word in ['place', 'put', 'move to', 'go to']):
@@ -60,57 +117,77 @@ class EmbodiedRobotAgent:
             action_type = 'stop'
         else:
             action_type = 'unknown'
-        
-        # Detect target object
+
+        # Detect target object from known world objects
         target = None
         for obj_name in self.world_objects:
             if obj_name in command:
                 target = obj_name
                 break
-        
+
         return {'action': action_type, 'target': target, 'raw': command}
-    
+
     def execute_action(self, parsed_action):
-        """Execute the understood action in simulation"""
+        """
+        Execute structured action in PyBullet simulation.
+
+        Maps parsed action + target → 3D world coordinates → _move_to()
+
+        Args:
+            parsed_action (dict): Output from understand_command()
+                {'action': str, 'target': str, 'raw': str}
+
+        Returns:
+            str: Human-readable result message
+        """
         action = parsed_action['action']
         target = parsed_action['target']
-        
+
         print(f"Understanding: action='{action}', target='{target}'")
-        
+
         if action == 'pick' and target:
             target_pos = self.world_objects[target]
             print(f"Moving to pick up {target} at {target_pos}")
             self._move_to(target_pos)
             return f"Picked up {target}"
-        
+
         elif action == 'place' and target:
             target_pos = self.world_objects[target]
             print(f"Moving to place near {target} at {target_pos}")
             self._move_to(target_pos)
             return f"Placed near {target}"
-        
+
         elif action == 'home':
             print("Returning to home position")
             self._move_to(self.world_objects['home'])
             return "Returned to home"
-        
+
         elif action == 'wave':
             print("Waving hello!")
             self._wave()
             return "Waved hello!"
-        
+
         elif action == 'stop':
             print("Stopping all movement")
             return "Stopped"
-        
+
         elif action == 'unknown':
             return f"Sorry, I don't understand: '{parsed_action['raw']}'"
-        
+
         else:
             return f"Cannot execute: need a target object for {action}"
-    
+
     def _move_to(self, target_pos):
-        """Move end effector to target position using IK"""
+        """
+        Move end effector to target 3D position using PyBullet IK solver.
+
+        Uses PyBullet's calculateInverseKinematics() to compute joint angles,
+        then setJointMotorControl2() to drive each joint to target angle.
+
+        Args:
+            target_pos (list): [x, y, z] target position in robot world frame
+        """
+        # PyBullet IK: given target (x,y,z), compute all joint angles
         joint_angles = p.calculateInverseKinematics(
             self.robot_id,
             self.end_effector,
@@ -118,7 +195,8 @@ class EmbodiedRobotAgent:
             maxNumIterations=200,
             residualThreshold=0.001
         )
-        
+
+        # Send each joint to its computed target angle
         for i in range(self.num_joints):
             p.setJointMotorControl2(
                 self.robot_id, i,
@@ -126,18 +204,20 @@ class EmbodiedRobotAgent:
                 targetPosition=joint_angles[i],
                 force=500
             )
-        
-        # Simulate movement
+
+        # Step simulation until motion completes (2 seconds at 240Hz)
         for _ in range(480):
             p.stepSimulation()
             time.sleep(1./240.)
-        
+
         self.current_position = target_pos
-    
+
     def _wave(self):
-        """Wave motion — move joint 0 back and forth"""
+        """
+        Execute wave motion by oscillating joint 0 three times.
+        Each wave cycle: rotate right (+0.8 rad) then left (-0.8 rad).
+        """
         for wave in range(3):
-            # Wave right
             p.setJointMotorControl2(
                 self.robot_id, 0,
                 p.POSITION_CONTROL,
@@ -145,8 +225,7 @@ class EmbodiedRobotAgent:
             for _ in range(120):
                 p.stepSimulation()
                 time.sleep(1./240.)
-            
-            # Wave left
+
             p.setJointMotorControl2(
                 self.robot_id, 0,
                 p.POSITION_CONTROL,
@@ -154,9 +233,17 @@ class EmbodiedRobotAgent:
             for _ in range(120):
                 p.stepSimulation()
                 time.sleep(1./240.)
-    
+
     def chat(self, command):
-        """Main interface — give command, robot executes"""
+        """
+        Main interface — give natural language command, robot executes it.
+
+        Args:
+            command (str): Natural language command e.g. "pick up the red cup"
+
+        Returns:
+            str: Result message from execution
+        """
         print(f"\nCommand: '{command}'")
         parsed = self.understand_command(command)
         result = self.execute_action(parsed)
@@ -185,8 +272,7 @@ objects_visual = {
 }
 
 for name, (pos, color) in objects_visual.items():
-    vis = p.createVisualShape(p.GEOM_SPHERE,
-                               radius=0.05, rgbaColor=color)
+    vis = p.createVisualShape(p.GEOM_SPHERE, radius=0.05, rgbaColor=color)
     p.createMultiBody(0, -1, vis, pos)
     print(f"Placed {name} at {pos}")
 
@@ -205,7 +291,7 @@ demo_commands = [
     "return to home position",
     "wave hello",
     "go home",
-    "what is the weather today",  # unknown command demo
+    "what is the weather today",  # unknown command — shows graceful failure
 ]
 
 for command in demo_commands:
